@@ -1,8 +1,3 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
@@ -25,6 +20,20 @@ export const Colors = {
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+// Tripnest brand colors (from the Figma "Design System" board)
+export const Brand = {
+  primary: '#12805C',
+  primaryDark: '#0B5C42',
+  primarySoft: '#E3F4EC',
+  accent: '#F5A524',
+  ink: '#0F1A17',
+  muted: '#5B6B66',
+  line: '#E3E9E6',
+  surface: '#F4F7F6',
+  white: '#FFFFFF',
+  danger: '#D64545',
+} as const;
 
 export const Fonts = Platform.select({
   ios: {
