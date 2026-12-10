@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Link } from 'expo-router';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Link, router } from 'expo-router';
 
 import { Button } from '@/components/button';
 import { Brand, Spacing } from '@/constants/theme';
@@ -10,71 +10,105 @@ export default function SignupScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
 
   function handleSignup() {
     if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
-      Alert.alert('Missing details', 'Please fill in all fields.');
+      setError('Please fill in all fields to continue.');
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert('Passwords do not match');
+      setError('Passwords do not match.');
       return;
     }
 
-    Alert.alert('Account created', 'Your account has been created.');
+    router.replace('/(tabs)');
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Create your account</Text>
+      <Text style={styles.previewNote}>
+        Preview mode: account details are not saved yet.
+      </Text>
 
       <TextInput
+        accessibilityLabel="Full name"
         style={styles.input}
         placeholder="Full name"
         value={fullName}
-        onChangeText={setFullName}
+        onChangeText={(value) => {
+          setFullName(value);
+          setError('');
+        }}
       />
       <TextInput
+        accessibilityLabel="Email"
         style={styles.input}
         placeholder="Email"
         value={email}
-        onChangeText={setEmail}
+        onChangeText={(value) => {
+          setEmail(value);
+          setError('');
+        }}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
       />
       <TextInput
+        accessibilityLabel="Password"
         style={styles.input}
         placeholder="Password"
         secureTextEntry
         autoCapitalize="none"
         value={password}
-        onChangeText={setPassword}
+        onChangeText={(value) => {
+          setPassword(value);
+          setError('');
+        }}
       />
       <TextInput
+        accessibilityLabel="Confirm password"
         style={styles.input}
         placeholder="Confirm password"
         secureTextEntry
         autoCapitalize="none"
         value={confirmPassword}
-        onChangeText={setConfirmPassword}
+        onChangeText={(value) => {
+          setConfirmPassword(value);
+          setError('');
+        }}
       />
 
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.error}>
+          {error}
+        </Text>
+      ) : null}
+
       <View style={styles.buttonWrap}>
-        <Button label="Sign up" onPress={handleSignup} />
+        <Button label="Continue" onPress={handleSignup} />
       </View>
 
       <Link href="/login">
         <Text style={styles.linkText}>Already have an account? Log in</Text>
       </Link>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
+    backgroundColor: Brand.white,
+  },
+  container: {
+    flexGrow: 1,
     padding: Spacing.four,
     justifyContent: 'center',
     backgroundColor: Brand.white,
@@ -84,6 +118,17 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: Brand.ink,
     marginBottom: Spacing.four,
+  },
+  previewNote: {
+    color: Brand.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: Spacing.three,
+  },
+  error: {
+    color: Brand.danger,
+    fontSize: 13,
+    marginBottom: Spacing.two,
   },
   input: {
     borderWidth: 1,
