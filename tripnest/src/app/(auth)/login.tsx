@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
-import { Link } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Link, router } from 'expo-router';
 
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
@@ -9,20 +9,36 @@ import { Brand, Spacing } from '@/constants/theme';
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   function handleLogin() {
-    Alert.alert('Login', `Email: ${email}\nPassword length: ${password.length}`);
+    if (!email.trim() || !password) {
+      setError('Enter your email and password to continue.');
+      return;
+    }
+
+    router.replace('/(tabs)');
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Welcome back</Text>
+      <Text style={styles.previewNote}>
+        Preview mode: login details are not authenticated yet.
+      </Text>
 
       <View style={styles.form}>
         <TextField
           placeholder="Email"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(value) => {
+            setEmail(value);
+            setError('');
+          }}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -32,9 +48,18 @@ export default function LoginScreen() {
           secureTextEntry
           autoCapitalize="none"
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(value) => {
+            setPassword(value);
+            setError('');
+          }}
         />
       </View>
+
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.error}>
+          {error}
+        </Text>
+      ) : null}
 
       <View style={styles.buttonWrap}>
         <Button label="Log in" onPress={handleLogin} />
@@ -43,13 +68,17 @@ export default function LoginScreen() {
       <Link href="/signup">
         <Text style={styles.linkText}>New here? Create an account</Text>
       </Link>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
+    backgroundColor: Brand.white,
+  },
+  container: {
+    flexGrow: 1,
     padding: Spacing.four,
     justifyContent: 'center',
     backgroundColor: Brand.white,
@@ -59,6 +88,17 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: Brand.ink,
     marginBottom: Spacing.four,
+  },
+  previewNote: {
+    color: Brand.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: Spacing.three,
+  },
+  error: {
+    color: Brand.danger,
+    fontSize: 13,
+    marginTop: Spacing.two,
   },
   form: {
     gap: Spacing.three,
