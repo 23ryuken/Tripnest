@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 
 import { Button } from '@/components/button';
+import { TextField } from '@/components/text-field';
 import { Brand, Spacing } from '@/constants/theme';
 
 export default function LoginScreen() {
@@ -17,24 +18,23 @@ export default function LoginScreen() {
     <View style={styles.container}>
       <Text style={styles.title}>Welcome back</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
-        autoCapitalize="none"
-        value={password}
-        onChangeText={setPassword}
-      />
+      <View style={styles.form}>
+        <TextField
+          placeholder="Email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+        <TextField
+          placeholder="Password"
+          secureTextEntry
+          autoCapitalize="none"
+          value={password}
+          onChangeText={setPassword}
+        />
+      </View>
 
       <View style={styles.buttonWrap}>
         <Button label="Log in" onPress={handleLogin} />
@@ -60,17 +60,11 @@ const styles = StyleSheet.create({
     color: Brand.ink,
     marginBottom: Spacing.four,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: Brand.line,
-    borderRadius: 16,
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    marginBottom: Spacing.three,
-    backgroundColor: Brand.surface,
+  form: {
+    gap: Spacing.three,
   },
   buttonWrap: {
-    marginTop: Spacing.two,
+    marginTop: Spacing.three,
   },
   linkText: {
     color: Brand.primary,
