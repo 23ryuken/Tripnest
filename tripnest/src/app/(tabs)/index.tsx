@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Link } from 'expo-router';
 
 import { Brand, Spacing } from '@/constants/theme';
 
@@ -12,19 +11,11 @@ const CHIPS = [
 export default function HomeScreen() {
   return (
     <View style={styles.container}>
-      {/* Placeholder for the map. Real maps come in Milestone 4. */}
       <View style={styles.map} />
 
-      {/* Temporary development link, so you can still reach the login screen */}
-      <Link href="/login" style={styles.devLink}>
-        <Text style={styles.devLinkText}>Go to login</Text>
-      </Link>
-
-      {/* Bottom sheet, sitting on top of the map */}
       <View style={styles.sheet}>
         <Text style={styles.title}>Where to?</Text>
 
-        {/* A Pressable, not a TextInput: tapping it will open a search screen later */}
         <Pressable style={styles.searchField}>
           <View style={styles.searchDot} />
           <Text style={styles.searchText}>Search destination</Text>
@@ -51,17 +42,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   map: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: Brand.primarySoft,
-  },
-  devLink: {
-    position: 'absolute',
-    top: Spacing.six,
-    left: Spacing.four,
-  },
-  devLinkText: {
-    color: Brand.primaryDark,
-    fontWeight: 'bold',
   },
   sheet: {
     position: 'absolute',
