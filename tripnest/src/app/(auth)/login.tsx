@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Link } from 'expo-router';
 
+import { Button } from '@/components/button';
 import { Brand, Spacing } from '@/constants/theme';
 
 export default function LoginScreen() {
@@ -8,8 +10,6 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
 
   function handleLogin() {
-    // Stand-in until we connect Supabase in Milestone 3.
-    // Never show the password itself, only its length.
     Alert.alert('Login', `Email: ${email}\nPassword length: ${password.length}`);
   }
 
@@ -36,9 +36,13 @@ export default function LoginScreen() {
         onChangeText={setPassword}
       />
 
-      <Pressable style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Log in</Text>
-      </Pressable>
+      <View style={styles.buttonWrap}>
+        <Button label="Log in" onPress={handleLogin} />
+      </View>
+
+      <Link href="/signup">
+        <Text style={styles.linkText}>New here? Create an account</Text>
+      </Link>
     </View>
   );
 }
@@ -65,15 +69,12 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.three,
     backgroundColor: Brand.surface,
   },
-  button: {
-    backgroundColor: Brand.primary,
-    borderRadius: 16,
-    paddingVertical: Spacing.three,
+  buttonWrap: {
     marginTop: Spacing.two,
   },
-  buttonText: {
-    color: Brand.white,
-    fontWeight: 'bold',
+  linkText: {
+    color: Brand.primary,
+    marginTop: Spacing.four,
     textAlign: 'center',
   },
 });

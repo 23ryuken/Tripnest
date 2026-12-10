@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Link } from 'expo-router';
 
+import { Button } from '@/components/button';
 import { Brand, Spacing } from '@/constants/theme';
 
 export default function SignupScreen() {
@@ -11,7 +12,6 @@ export default function SignupScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   function handleSignup() {
-    
     if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
       Alert.alert('Missing details', 'Please fill in all fields.');
       return;
@@ -61,9 +61,9 @@ export default function SignupScreen() {
         onChangeText={setConfirmPassword}
       />
 
-      <Pressable style={styles.button} onPress={handleSignup}>
-        <Text style={styles.buttonText}>Sign up</Text>
-      </Pressable>
+      <View style={styles.buttonWrap}>
+        <Button label="Sign up" onPress={handleSignup} />
+      </View>
 
       <Link href="/login">
         <Text style={styles.linkText}>Already have an account? Log in</Text>
@@ -94,17 +94,8 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.three,
     backgroundColor: Brand.surface,
   },
-  button: {
-    backgroundColor: Brand.primary,
-    borderRadius: 16,
-    paddingVertical: Spacing.three,
+  buttonWrap: {
     marginTop: Spacing.two,
-  },
-  buttonText: {
-    color: Brand.white,
-    fontSize: 16,
-    fontWeight: 'bold',
-    textAlign: 'center',
   },
   linkText: {
     color: Brand.primary,
