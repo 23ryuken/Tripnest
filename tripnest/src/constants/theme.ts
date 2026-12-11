@@ -23,10 +23,10 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 // Tripnest brand colors (from the Figma "Design System" board)
 export const Brand = {
-  primary: '#12805C',
-  primaryDark: '#0B5C42',
-  primarySoft: '#E3F4EC',
-  accent: '#F5A524',
+  primary: '#0B78E5',
+  primaryDark: '#075DBA',
+  primarySoft: '#EAF4FF',
+  accent: '#FF9F43',
   ink: '#0F1A17',
   muted: '#5B6B66',
   line: '#E3E9E6',

@@ -3,180 +3,139 @@ import { Link } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Brand, Spacing } from '@/constants/theme';
+import { Brand } from '@/constants/theme';
 
-const DESTINATIONS = ['Central Station', 'Riverside Market', 'City Airport'];
-
-const DRIVERS = [
-  { name: 'Maya R.', car: 'Toyota Prius', rating: '4.9', eta: '3 min', initials: 'MR' },
-  { name: 'Daniel K.', car: 'Honda Civic', rating: '4.8', eta: '5 min', initials: 'DK' },
+const DESTINATIONS = [
+  { name: 'Westlands', detail: '14 km · 25 min', icon: 'W' },
+  { name: 'Jomo Kenyatta Airport', detail: '18 km · 34 min', icon: 'A' },
+  { name: 'Nairobi CBD', detail: '6 km · 15 min', icon: 'C' },
 ];
 
-const FARES = [
-  { name: 'Tripnest Go', detail: 'Affordable everyday rides', price: '$12–16', selected: true },
-  { name: 'Tripnest XL', detail: 'Room for up to 6', price: '$19–24', selected: false },
+const RIDES = [
+  { name: 'Standard', detail: 'Seats 4', price: 'KSh 650', icon: 'S' },
+  { name: 'Comfort', detail: 'Seats 4', price: 'KSh 900', icon: 'C' },
+  { name: 'Premium', detail: 'Seats 4', price: 'KSh 1,500', icon: 'P' },
 ];
 
 export default function PassengerHomeScreen() {
   const insets = useSafeAreaInsets();
   const [destination, setDestination] = useState('');
-  const [schedule, setSchedule] = useState(false);
-  const [selectedTime, setSelectedTime] = useState('Today · 5:30 PM');
-  const [message, setMessage] = useState('');
+  const [rideNow, setRideNow] = useState(true);
+  const [selectedRide, setSelectedRide] = useState('Standard');
+  const [message, setMessage] = useState('Choose a destination to continue');
 
-  function prepareRequest() {
+  function requestRide() {
     if (!destination.trim()) {
-      setMessage('Add a destination to see ride options.');
+      setMessage('Add a destination to request a ride');
       return;
     }
-    setMessage(
-      `${schedule ? `Scheduled for ${selectedTime}` : 'Ride'} preview ready for ${destination.trim()}. No booking was sent.`,
-    );
+    setMessage(`${selectedRide} ride requested to ${destination}`);
   }
 
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.three }]}>
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 10 }]}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.brand}>tripnest</Text>
-          <Text style={styles.eyebrow}>YOUR CITY, YOUR WAY</Text>
+        <View style={styles.brandRow}>
+          <View style={styles.brandMark}><View style={styles.brandMarkInner} /></View>
+          <Text style={styles.brand}>TRIPNEST</Text>
         </View>
         <Link href="/driver" asChild>
-          <Pressable style={styles.modeButton}>
-            <Text style={styles.modeButtonText}>Drive with us</Text>
+          <Pressable style={styles.notificationButton} accessibilityRole="button">
+            <Text style={styles.notificationText}>•••</Text>
           </Pressable>
         </Link>
       </View>
 
-      <View style={styles.heading}>
-        <Text style={styles.title}>Where to?</Text>
-        <Text style={styles.subtitle}>A ride is a few taps away.</Text>
-      </View>
-
-      <View style={styles.searchCard}>
-        <View style={styles.locationRow}>
-          <View style={styles.pickupMarker} />
-          <View style={styles.locationCopy}>
-            <Text style={styles.fieldLabel}>PICKUP</Text>
-            <Text style={styles.locationText}>Current location</Text>
-          </View>
-          <Text style={styles.changeText}>Change</Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.destinationRow}>
-          <View style={styles.destinationMarker} />
-          <TextInput
-            accessibilityLabel="Search destination"
-            style={styles.destinationInput}
-            placeholder="Search destination"
-            placeholderTextColor={Brand.muted}
-            value={destination}
-            onChangeText={(text) => {
-              setDestination(text);
-              setMessage('');
-            }}
-            returnKeyType="search"
-          />
-        </View>
-        {!destination.trim() && (
-          <View style={styles.suggestions}>
-            {DESTINATIONS.map((place) => (
-              <Pressable
-                accessibilityRole="button"
-                key={place}
-                onPress={() => setDestination(place)}
-                style={styles.suggestion}>
-                <Text style={styles.suggestionIcon}>↗</Text>
-                <Text style={styles.suggestionText}>{place}</Text>
-              </Pressable>
-            ))}
-          </View>
-        )}
-      </View>
-
-      <View style={styles.rideTypeRow}>
+      <View style={styles.modeRow}>
         <Pressable
+          onPress={() => setRideNow(true)}
           accessibilityRole="button"
-          accessibilityState={{ selected: !schedule }}
-          onPress={() => setSchedule(false)}
-          style={[styles.rideType, !schedule && styles.rideTypeSelected]}>
-          <Text style={[styles.rideTypeText, !schedule && styles.rideTypeTextSelected]}>Ride now</Text>
+          style={[styles.modeButton, rideNow && styles.modeButtonSelected]}>
+          <Text style={[styles.modeText, rideNow && styles.modeTextSelected]}>One-time</Text>
         </Pressable>
         <Pressable
+          onPress={() => setRideNow(false)}
           accessibilityRole="button"
-          accessibilityState={{ selected: schedule }}
-          onPress={() => setSchedule(true)}
-          style={[styles.rideType, schedule && styles.rideTypeSelected]}>
-          <Text style={[styles.rideTypeText, schedule && styles.rideTypeTextSelected]}>Schedule</Text>
+          style={[styles.modeButton, !rideNow && styles.modeButtonSelected]}>
+          <Text style={[styles.modeText, !rideNow && styles.modeTextSelected]}>Scheduled</Text>
         </Pressable>
       </View>
 
-      {schedule && (
-        <View style={styles.scheduleRow}>
-          {['Today · 5:30 PM', 'Tomorrow · 9:00 AM'].map((time) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: selectedTime === time }}
-              key={time}
-              onPress={() => setSelectedTime(time)}
-              style={[styles.timeOption, selectedTime === time && styles.timeOptionSelected]}>
-              <Text style={[styles.timeText, selectedTime === time && styles.timeTextSelected]}>
-                {time}
-              </Text>
-            </Pressable>
-          ))}
+      <View style={styles.mapCard}>
+        <View style={styles.mapGrid}>
+          <View style={styles.routeLine} />
+          <View style={styles.pickupPin}><View style={styles.pinDot} /></View>
+          <View style={styles.destinationPin}><View style={styles.pinDot} /></View>
         </View>
-      )}
+        <View style={styles.locationCard}>
+          <View style={styles.locationRow}>
+            <View style={styles.locationDot} />
+            <View style={styles.locationCopy}>
+              <Text style={styles.locationLabel}>PICKUP</Text>
+              <Text style={styles.locationText}>JKIA, Terminal 1</Text>
+            </View>
+            <Text style={styles.locationAction}>⌄</Text>
+          </View>
+          <View style={styles.locationDivider} />
+          <View style={styles.locationRow}>
+            <View style={styles.destinationDot} />
+            <TextInput
+              accessibilityLabel="Search destination"
+              style={styles.destinationInput}
+              placeholder="Where are you going?"
+              placeholderTextColor={Brand.muted}
+              value={destination}
+              onChangeText={setDestination}
+              returnKeyType="search"
+            />
+          </View>
+        </View>
+      </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Ride options</Text>
-        <Text style={styles.sectionNote}>Estimated fares</Text>
+        <Text style={styles.sectionTitle}>Popular destinations</Text>
+        <Text style={styles.sectionAction}>View all</Text>
       </View>
-      {FARES.map((fare) => (
-        <View key={fare.name} style={[styles.fareCard, fare.selected && styles.fareCardSelected]}>
-          <View style={styles.fareIcon}>
-            <Text style={styles.fareIconText}>{fare.name.endsWith('XL') ? 'XL' : 'GO'}</Text>
+
+      {DESTINATIONS.map((place) => (
+        <Pressable
+          key={place.name}
+          accessibilityRole="button"
+          onPress={() => setDestination(place.name)}
+          style={styles.destinationCard}>
+          <View style={styles.destinationIcon}><Text style={styles.destinationIconText}>{place.icon}</Text></View>
+          <View style={styles.destinationCopy}>
+            <Text style={styles.destinationName}>{place.name}</Text>
+            <Text style={styles.destinationDetail}>{place.detail}</Text>
           </View>
-          <View style={styles.fareCopy}>
-            <Text style={styles.fareName}>{fare.name}</Text>
-            <Text style={styles.fareDetail}>{fare.detail}</Text>
-          </View>
-          <Text style={styles.farePrice}>{fare.price}</Text>
-        </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
       ))}
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Nearby drivers</Text>
-        <Text style={styles.sectionNote}>Around you</Text>
+        <Text style={styles.sectionTitle}>Choose ride type</Text>
       </View>
-      <View style={styles.driversCard}>
-        {DRIVERS.map((driver, index) => (
-          <View key={driver.name}>
-            {index > 0 && <View style={styles.divider} />}
-            <View style={styles.driverRow}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{driver.initials}</Text>
-              </View>
-              <View style={styles.driverCopy}>
-                <Text style={styles.driverName}>{driver.name}</Text>
-                <Text style={styles.driverDetail}>{driver.car} · ★ {driver.rating}</Text>
-              </View>
-              <Text style={styles.driverEta}>{driver.eta}</Text>
-            </View>
-          </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rideOptions}>
+        {RIDES.map((ride) => (
+          <Pressable
+            key={ride.name}
+            accessibilityRole="button"
+            onPress={() => setSelectedRide(ride.name)}
+            style={[styles.rideCard, selectedRide === ride.name && styles.rideCardSelected]}>
+            <View style={styles.carShape}><View style={styles.carWindow} /></View>
+            <Text style={styles.rideName}>{ride.name}</Text>
+            <Text style={styles.rideDetail}>{ride.detail}</Text>
+            <Text style={styles.ridePrice}>{ride.price}</Text>
+          </Pressable>
         ))}
-      </View>
+      </ScrollView>
 
-      <Pressable accessibilityRole="button" onPress={prepareRequest} style={styles.requestButton}>
-        <Text style={styles.requestButtonText}>
-          {schedule ? 'Preview scheduled ride' : 'See ride estimate'}
-        </Text>
+      <Pressable accessibilityRole="button" onPress={requestRide} style={styles.requestButton}>
+        <Text style={styles.requestButtonText}>{rideNow ? 'Request Ride' : 'Schedule Ride'}</Text>
       </Pressable>
-      <Text accessibilityLiveRegion="polite" style={styles.previewNote}>
-        {message || 'Preview only · fares and availability are sample data.'}
-      </Text>
+      <Text accessibilityLiveRegion="polite" style={styles.previewNote}>{message}</Text>
     </ScrollView>
   );
 }
@@ -184,303 +143,210 @@ export default function PassengerHomeScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: Brand.surface,
+    backgroundColor: '#F5F8FC',
   },
   content: {
     width: '100%',
     maxWidth: 680,
     alignSelf: 'center',
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: 16,
     paddingBottom: 120,
-    gap: Spacing.three,
+    gap: 14,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 44,
+  },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandMark: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: Brand.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandMarkInner: {
+    width: 13,
+    height: 13,
+    borderWidth: 3,
+    borderColor: Brand.white,
+    borderRadius: 7,
   },
   brand: {
-    color: Brand.primaryDark,
-    fontSize: 24,
+    color: '#101E31',
+    fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.8,
   },
-  eyebrow: {
-    color: Brand.muted,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    marginTop: 2,
+  notificationButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Brand.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notificationText: {
+    color: Brand.primaryDark,
+    fontSize: 12,
+    letterSpacing: 2,
+  },
+  modeRow: {
+    flexDirection: 'row',
+    alignSelf: 'flex-start',
+    backgroundColor: '#E8EEF5',
+    borderRadius: 10,
+    padding: 3,
   },
   modeButton: {
-    borderWidth: 1,
-    borderColor: Brand.line,
-    backgroundColor: Brand.white,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     borderRadius: 999,
   },
-  modeButtonText: {
-    color: Brand.primaryDark,
-    fontSize: 13,
-    fontWeight: '700',
+  modeButtonSelected: { backgroundColor: Brand.primary, borderRadius: 999 },
+  modeText: { color: '#66758A', fontSize: 13, fontWeight: '700' },
+  modeTextSelected: { color: Brand.white },
+  mapCard: {
+    height: 230,
+    borderRadius: 18,
+    overflow: 'hidden',
+    backgroundColor: '#DCECF4',
   },
-  heading: {
-    marginTop: Spacing.two,
-    gap: Spacing.one,
+  mapGrid: {
+    flex: 1,
+    backgroundColor: '#EAF3F7',
   },
-  title: {
-    color: Brand.ink,
-    fontSize: 32,
-    fontWeight: '800',
-    letterSpacing: -1,
+  routeLine: {
+    position: 'absolute',
+    width: 5,
+    height: 150,
+    backgroundColor: '#1D69C6',
+    borderRadius: 3,
+    left: 48,
+    top: 22,
+    transform: [{ rotate: '28deg' }],
   },
-  subtitle: {
-    color: Brand.muted,
-    fontSize: 15,
+  pickupPin: {
+    position: 'absolute',
+    left: 38,
+    bottom: 52,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Brand.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  searchCard: {
+  destinationPin: {
+    position: 'absolute',
+    right: 70,
+    top: 25,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Brand.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pinDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Brand.white },
+  locationCard: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 12,
     backgroundColor: Brand.white,
-    borderRadius: 20,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderWidth: 1,
-    borderColor: Brand.line,
+    borderRadius: 14,
+    paddingHorizontal: 12,
   },
   locationRow: {
-    minHeight: 54,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: 10,
   },
-  pickupMarker: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: Brand.primary,
-    marginHorizontal: 3,
-  },
-  locationCopy: {
-    flex: 1,
-    gap: 2,
-  },
-  fieldLabel: {
-    color: Brand.muted,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-  },
-  locationText: {
-    color: Brand.ink,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  changeText: {
-    color: Brand.primary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: Brand.line,
-    marginVertical: Spacing.two,
-  },
-  destinationRow: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-  },
-  destinationMarker: {
-    width: 10,
-    height: 10,
-    backgroundColor: Brand.accent,
-    borderRadius: 2,
-    marginHorizontal: 3,
-  },
-  destinationInput: {
-    color: Brand.ink,
-    flex: 1,
-    fontSize: 16,
-    paddingVertical: Spacing.two,
-  },
-  suggestions: {
-    borderTopWidth: 1,
-    borderTopColor: Brand.line,
-    paddingTop: Spacing.one,
-  },
-  suggestion: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    minHeight: 42,
-  },
-  suggestionIcon: {
-    color: Brand.muted,
-    fontSize: 16,
-  },
-  suggestionText: {
-    color: Brand.ink,
-    fontSize: 14,
-  },
-  rideTypeRow: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-  },
-  rideType: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: Spacing.two,
-    borderRadius: 12,
-    backgroundColor: Brand.white,
-    borderWidth: 1,
-    borderColor: Brand.line,
-  },
-  rideTypeSelected: {
-    backgroundColor: Brand.primarySoft,
-    borderColor: Brand.primary,
-  },
-  rideTypeText: {
-    color: Brand.muted,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  rideTypeTextSelected: {
-    color: Brand.primaryDark,
-  },
-  scheduleRow: {
-    gap: Spacing.two,
-  },
-  timeOption: {
-    borderWidth: 1,
-    borderColor: Brand.line,
-    borderRadius: 12,
-    backgroundColor: Brand.white,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
-  },
-  timeOptionSelected: {
-    borderColor: Brand.primary,
-    backgroundColor: Brand.primarySoft,
-  },
-  timeText: {
-    color: Brand.ink,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  timeTextSelected: {
-    color: Brand.primaryDark,
-  },
+  locationDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Brand.primary },
+  destinationDot: { width: 10, height: 10, borderRadius: 2, backgroundColor: Brand.accent },
+  locationCopy: { flex: 1 },
+  locationLabel: { color: Brand.muted, fontSize: 9, fontWeight: '800' },
+  locationText: { color: Brand.ink, fontSize: 13, fontWeight: '700', marginTop: 2 },
+  locationAction: { color: Brand.muted, fontSize: 18 },
+  locationDivider: { height: 1, backgroundColor: Brand.line },
+  destinationInput: { flex: 1, color: Brand.ink, fontSize: 14, minHeight: 48 },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    marginTop: Spacing.one,
+    marginTop: 4,
   },
   sectionTitle: {
     color: Brand.ink,
     fontSize: 18,
     fontWeight: '700',
   },
-  sectionNote: {
-    color: Brand.muted,
-    fontSize: 12,
-  },
-  fareCard: {
+  sectionAction: { color: Brand.primary, fontSize: 12, fontWeight: '700' },
+  destinationCard: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Brand.white,
     borderWidth: 1,
     borderColor: Brand.line,
     borderRadius: 16,
-    padding: Spacing.three,
-    gap: Spacing.three,
+    padding: 12,
+    gap: 12,
   },
-  fareCardSelected: {
-    borderColor: Brand.primary,
-  },
-  fareIcon: {
-    width: 46,
-    height: 38,
-    backgroundColor: Brand.primarySoft,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fareIconText: {
-    color: Brand.primaryDark,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  fareCopy: {
-    flex: 1,
-    gap: 3,
-  },
-  fareName: {
-    color: Brand.ink,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  fareDetail: {
-    color: Brand.muted,
-    fontSize: 12,
-  },
-  farePrice: {
-    color: Brand.ink,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  driversCard: {
-    backgroundColor: Brand.white,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Brand.line,
-    paddingHorizontal: Spacing.three,
-  },
-  driverRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: Spacing.three,
-    gap: Spacing.three,
-  },
-  avatar: {
+  destinationIcon: {
     width: 42,
     height: 42,
-    borderRadius: 21,
     backgroundColor: Brand.primarySoft,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: {
-    color: Brand.primaryDark,
-    fontSize: 12,
-    fontWeight: '800',
+  destinationIconText: { color: Brand.primaryDark, fontSize: 13, fontWeight: '800' },
+  destinationCopy: { flex: 1 },
+  destinationName: { color: Brand.ink, fontSize: 14, fontWeight: '700' },
+  destinationDetail: { color: Brand.muted, fontSize: 12, marginTop: 3 },
+  chevron: { color: Brand.muted, fontSize: 24 },
+  rideOptions: { gap: 10, paddingRight: 16 },
+  rideCard: {
+    width: 142,
+    height: 150,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Brand.line,
+    backgroundColor: Brand.white,
+    padding: 12,
   },
-  driverCopy: {
-    flex: 1,
-    gap: 3,
+  rideCardSelected: { borderColor: Brand.primary, backgroundColor: '#F7FBFF' },
+  carShape: {
+    width: 78,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: '#9DC2EA',
+    alignSelf: 'center',
+    justifyContent: 'flex-end',
   },
-  driverName: {
-    color: Brand.ink,
-    fontSize: 14,
-    fontWeight: '700',
+  carWindow: {
+    width: 34,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#DDF0FF',
+    alignSelf: 'center',
+    marginBottom: 7,
   },
-  driverDetail: {
-    color: Brand.muted,
-    fontSize: 12,
-  },
-  driverEta: {
-    color: Brand.primaryDark,
-    fontSize: 13,
-    fontWeight: '700',
-  },
+  rideName: { color: Brand.ink, fontSize: 13, fontWeight: '700', marginTop: 9 },
+  rideDetail: { color: Brand.muted, fontSize: 11, marginTop: 2 },
+  ridePrice: { color: Brand.primaryDark, fontSize: 13, fontWeight: '800', marginTop: 5 },
   requestButton: {
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 54,
     backgroundColor: Brand.primary,
     borderRadius: 16,
-    marginTop: Spacing.one,
+    marginTop: 4,
   },
   requestButtonText: {
     color: Brand.white,
